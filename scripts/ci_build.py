@@ -366,7 +366,11 @@ def main() -> int:
             shutil.rmtree(workdir)
         workdir.mkdir(parents=True)
     else:
-        temp_ctx = tempfile.TemporaryDirectory(prefix="lunareth-build-")
+        # Container builds may create root-owned files in the work directory.
+        # Do not fail a successful build just because the runner cannot remove them.
+        temp_ctx = tempfile.TemporaryDirectory(
+            prefix="lunareth-build-", ignore_cleanup_errors=True
+        )
         workdir = Path(temp_ctx.name)
     (workdir / "out").mkdir(exist_ok=True)
     (workdir / "sources").mkdir(exist_ok=True)
