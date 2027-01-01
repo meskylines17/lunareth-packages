@@ -30,7 +30,7 @@
   },
   "archive": {
     "filename": "core-build-rootfs.tar.gz",
-    "url": null,
+    "url": "https://github.com/meskylines17/lunareth-packages/releases/download/builder-images-v1/core-build-rootfs.tar.gz",
     "sha256": "2a0e0852ea73dc694d6407856fd8d8b45aa927e10fb40d726233aacef440773a",
     "size": 1452426783,
     "format": "rootfs-tar-gzip",
@@ -40,7 +40,7 @@
         "filename": "core-build-rootfs.tar.gz",
         "sha256": "2a0e0852ea73dc694d6407856fd8d8b45aa927e10fb40d726233aacef440773a",
         "size": 1452426783,
-        "url": null
+        "url": "https://github.com/meskylines17/lunareth-packages/releases/download/builder-images-v1/core-build-rootfs.tar.gz"
       }
     ]
   },

@@ -65,13 +65,13 @@
         "filename": "kde-build-rootfs.tar.gz.part-01",
         "sha256": "cb4b39f166a0bfc143cc904b6976a3627d653cd61526cacbb1bc645746ecfd8d",
         "size": 1800000000,
-        "url": null
+        "url": "https://github.com/meskylines17/lunareth-packages/releases/download/builder-images-v1/kde-build-rootfs.tar.gz.part-01"
       },
       {
         "filename": "kde-build-rootfs.tar.gz.part-02",
         "sha256": "73a74df35099f3b7e440e5e8555ff18157abebd5e565a5edffbc0be064220f21",
         "size": 931105730,
-        "url": null
+        "url": "https://github.com/meskylines17/lunareth-packages/releases/download/builder-images-v1/kde-build-rootfs.tar.gz.part-02"
       }
     ]
   },
