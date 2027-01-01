@@ -1,0 +1,52 @@
+name: Validate packages
+
+on:
+  pull_request:
+    paths:
+      - "packages/**"
+      - "profiles/**"
+      - "policy/**"
+      - "scripts/**"
+      - "schema/**"
+      - ".github/workflows/validate.yml"
+  push:
+    branches: [main]
+    paths:
+      - "packages/**"
+      - "profiles/**"
+      - "policy/**"
+      - "scripts/**"
+      - "schema/**"
+      - ".github/workflows/validate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Static recipe and source-lock validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show Python version
+        run: python3 --version
+
+      - name: Compile helper scripts
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/*.py
+
+      - name: Validate all package metadata, recipes and source locks
+        run: |
+          set -euo pipefail
+          python3 scripts/validate.py --all

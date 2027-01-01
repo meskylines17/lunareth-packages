@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "name": "expat",
+  "repo": "core",
+  "profile": "core-build",
+  "package_version": "2.10.0",
+  "release": "1",
+  "summary": "XML parsing library",
+  "license": "MIT",
+  "upstream": "https://github.com/libexpat/libexpat",
+  "maintainers": ["meskylines17"],
+  "kind": "package"
+}

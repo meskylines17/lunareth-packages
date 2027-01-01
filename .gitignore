@@ -1,0 +1,13 @@
+.image-work/
+.test-out/
+.test-work/
+build-output/
+*.rpm
+*.iso
+*.tar
+*.tar.gz
+*.tar.xz
+*.tar.zst
+__pycache__/
+*.pyc
+.DS_Store

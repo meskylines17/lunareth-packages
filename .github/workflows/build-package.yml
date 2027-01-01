@@ -1,0 +1,196 @@
+name: Build unsigned package
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Package path, e.g. core/expat or extra/kcalc"
+        required: true
+        type: string
+      confirmation:
+        description: "Type unsigned to confirm this only builds an unsigned artifact"
+        required: true
+        default: "unsigned"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ inputs.package }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build unsigned package in pinned builder root
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PACKAGE: ${{ inputs.package }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate request and resolve builder profile
+        id: resolve
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, pathlib, re, sys
+
+          package_input = os.environ.get("PACKAGE", "").strip()
+          confirmation = os.environ.get("CONFIRMATION", "").strip()
+          if confirmation != "unsigned":
+              sys.exit("confirmation must be exactly 'unsigned'")
+          if not re.fullmatch(r"(core|extra)/[a-z0-9][a-z0-9+._-]*", package_input):
+              sys.exit(f"invalid package path: {package_input!r}")
+          repo_root = pathlib.Path.cwd()
+          pkg_dir = repo_root / "packages" / package_input
+          meta_path = pkg_dir / "package.json"
+          if not meta_path.is_file():
+              sys.exit(f"package metadata not found: packages/{package_input}/package.json")
+          meta = json.loads(meta_path.read_text(encoding="utf-8"))
+          profile = meta.get("profile")
+          if profile not in ("core-build", "kde-build"):
+              sys.exit(f"unsupported profile: {profile!r}")
+          repo_dir, pkg_name = package_input.split("/", 1)
+          if meta.get("repo") != repo_dir or meta.get("name") != pkg_name:
+              sys.exit("package.json repo/name do not match requested package path")
+          profile_path = repo_root / "profiles" / f"{profile}.json"
+          if not profile_path.is_file():
+              sys.exit(f"missing profile metadata: profiles/{profile}.json")
+          profile_meta = json.loads(profile_path.read_text(encoding="utf-8"))
+          archive = profile_meta.get("archive") or {}
+          parts = archive.get("parts") or []
+          if not parts:
+              sys.exit(f"profile {profile} has no pinned builder archive parts")
+          for idx, part in enumerate(parts):
+              if not isinstance(part.get("url"), str) or not part["url"].startswith("https://"):
+                  sys.exit(f"profile {profile} archive part {idx} has no https URL")
+              if not re.fullmatch(r"[0-9a-f]{64}", part.get("sha256", "")):
+                  sys.exit(f"profile {profile} archive part {idx} has invalid sha256")
+              if not isinstance(part.get("size"), int) or part["size"] <= 0:
+                  sys.exit(f"profile {profile} archive part {idx} has invalid size")
+          if not re.fullmatch(r"[0-9a-f]{64}", archive.get("sha256", "")):
+              sys.exit(f"profile {profile} has invalid combined archive sha256")
+          if not isinstance(archive.get("size"), int) or archive["size"] <= 0:
+              sys.exit(f"profile {profile} has invalid combined archive size")
+          import_name = archive.get("import") or f"{profile}-rootfs.tar.gz"
+          if pathlib.Path(import_name).name != import_name:
+              sys.exit("invalid archive import filename")
+          artifact = f"lunareth-unsigned-{repo_dir}-{pkg_name}-{os.environ.get('GITHUB_RUN_ID','local')}-{os.environ.get('GITHUB_RUN_ATTEMPT','1')}"
+          values = {
+              "profile": profile,
+              "image": f"lunareth-builder:{profile}",
+              "import_name": import_name,
+              "archive_sha256": archive["sha256"],
+              "archive_size": str(archive["size"]),
+              "artifact_name": artifact,
+          }
+          for key, value in values.items():
+              if "\n" in value or "\r" in value:
+                  sys.exit(f"unsafe value for {key}")
+              print(f"{key}={value}")
+          PY
+          cat "$GITHUB_OUTPUT"
+
+      - name: Download and verify pinned builder rootfs archive
+        env:
+          PROFILE: ${{ steps.resolve.outputs.profile }}
+          IMPORT_NAME: ${{ steps.resolve.outputs.import_name }}
+          ARCHIVE_SHA256: ${{ steps.resolve.outputs.archive_sha256 }}
+          ARCHIVE_SIZE: ${{ steps.resolve.outputs.archive_size }}
+        run: |
+          set -euo pipefail
+          python3 - "$PROFILE" "$RUNNER_TEMP/builder-parts.tsv" <<'PY'
+          import json, pathlib, sys
+          profile = json.loads(pathlib.Path(f"profiles/{sys.argv[1]}.json").read_text(encoding="utf-8"))
+          lines = []
+          for part in profile["archive"]["parts"]:
+              fields = [part["url"], part["filename"], part["sha256"], str(part["size"])]
+              for value in fields:
+                  if "\t" in value or "\n" in value or "\r" in value:
+                      raise SystemExit("unsafe field in profile archive parts")
+              lines.append("\t".join(fields))
+          pathlib.Path(sys.argv[2]).write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+          archive="$RUNNER_TEMP/$IMPORT_NAME"
+          : > "$archive"
+          while IFS=$'\t' read -r url filename sha size; do
+            [ -n "$url" ] || continue
+            part="$RUNNER_TEMP/$filename"
+            echo "==> downloading $filename"
+            curl -fsSL --retry 3 --retry-delay 2 --proto '=https' --tlsv1.2 \
+              -o "$part" "$url"
+            actual_size=$(stat -c %s "$part")
+            if [ "$actual_size" != "$size" ]; then
+              echo "part size mismatch for $filename: expected $size, got $actual_size" >&2
+              exit 1
+            fi
+            echo "$sha  $part" | sha256sum -c -
+            cat "$part" >> "$archive"
+            rm -f "$part"
+          done < "$RUNNER_TEMP/builder-parts.tsv"
+          actual_size=$(stat -c %s "$archive")
+          if [ "$actual_size" != "$ARCHIVE_SIZE" ]; then
+            echo "archive size mismatch: expected $ARCHIVE_SIZE, got $actual_size" >&2
+            exit 1
+          fi
+          echo "$ARCHIVE_SHA256  $archive" | sha256sum -c -
+
+      - name: Import builder rootfs as local container image
+        env:
+          PROFILE: ${{ steps.resolve.outputs.profile }}
+          IMAGE: ${{ steps.resolve.outputs.image }}
+          IMPORT_NAME: ${{ steps.resolve.outputs.import_name }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/$IMPORT_NAME"
+          docker import \
+            --change 'ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' \
+            --change 'ENV HOME=/root' \
+            --change 'ENV LC_ALL=C' \
+            --change 'ENV LANG=C' \
+            --change 'WORKDIR /build' \
+            --change "LABEL lunareth.profile=${PROFILE}" \
+            "$archive" "$IMAGE"
+          rm -f "$archive"
+          docker run --rm --network none "$IMAGE" /bin/sh -c \
+            'rpm --version; cmake --version | head -1; ninja --version; gcc --version | head -1; diff --version | head -1'
+
+      - name: Validate package and preflight spec in builder image
+        env:
+          PROFILE: ${{ steps.resolve.outputs.profile }}
+          IMAGE: ${{ steps.resolve.outputs.image }}
+        run: |
+          set -euo pipefail
+          python3 scripts/validate.py --package "$PACKAGE" \
+            --preflight --runtime docker --image "$IMAGE"
+
+      - name: Build unsigned package
+        env:
+          IMAGE: ${{ steps.resolve.outputs.image }}
+        run: |
+          set -euo pipefail
+          python3 scripts/ci_build.py \
+            --package "$PACKAGE" \
+            --image "$IMAGE" \
+            --runtime docker \
+            --output-dir build-output
+
+      - name: Verify unsigned manifest and checksums
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_artifact.py build-output --allow-unsigned
+
+      - name: Upload unsigned package artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.resolve.outputs.artifact_name }}
+          path: build-output/
+          retention-days: 14
+          if-no-files-found: error

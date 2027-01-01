@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "name": "kde-build",
+  "description": "Sanitized Lunareth 1.1.5 moonshot KDE live rootfs plus pinned build tool RPMs",
+  "base": "Lunareth 1.1.5 moonshot KDE live rootfs",
+  "added_packages": [
+    {
+      "name": "cmake",
+      "nevra": "cmake-4.5.1-1.x86_64",
+      "sha256": "2a37e051ce26ca387aff264fa2ae575e4b07f5073738321aea6975fd0a51d672"
+    },
+    {
+      "name": "ninja",
+      "nevra": "ninja-1.13.2-1.x86_64",
+      "sha256": "cdeb58a6b093b5c1fb2e71a73680e75187634a89fad579a6aa3bd9b976695ce9"
+    },
+    {
+      "name": "diffutils",
+      "nevra": "diffutils-3.12-1.x86_64",
+      "sha256": "c574f5ff1dcf92d3dc82f7684f199d1e2bc888837fbd6251ac566a0da79407ed"
+    },
+    {
+      "name": "extra-cmake-modules",
+      "nevra": "extra-cmake-modules-6.30.0-1.x86_64",
+      "sha256": "8b899e10f4fdbe0c18c4d1e49909e1e23e17074e7351ef52fcdf5814fc3a9b8a"
+    },
+    {
+      "name": "gettext",
+      "nevra": "gettext-1.0-1.x86_64",
+      "sha256": "b9e9fab447b8d0ea8ac90310384ddd1aa831e52e19305d98318a9a1ee56dc663"
+    },
+    {
+      "name": "gmp-devel",
+      "nevra": "gmp-devel-6.3.0-1.x86_64",
+      "sha256": "d081889c37c94d1da3349d94541abd948c5827ecab227217f4963d72d55157b7"
+    },
+    {
+      "name": "docbook-xml",
+      "nevra": "docbook-xml-4.5-1.x86_64",
+      "sha256": "23d8d90b58a1eb7bb79e4c746e71966a9785f01e87e346e7d669878283d3b506"
+    },
+    {
+      "name": "docbook-xsl",
+      "nevra": "docbook-xsl-1.79.1-1.x86_64",
+      "sha256": "6ffdbcecfee2189c55dbf52e147c6516f31c65b6e0e6aea7dfa825d46e004156"
+    }
+  ],
+  "package_count": 483,
+  "packages_file": "profiles/kde-build-packages.txt",
+  "packages_sha256": "ccf7f81075968a509d86e2e0b7f9c917c6d805c144bb9aac675b53426b90bcc9",
+  "image": {
+    "ref": "ghcr.io/meskylines17/lunareth-builder:kde-build",
+    "id": "3bbdbc1a2a58b39775990a4512e5fd26c4d2063a68165009c4812e40ec55f08e",
+    "digest": null
+  },
+  "archive": {
+    "filename": "kde-build-rootfs.tar.gz",
+    "url": null,
+    "sha256": "b4a935c4e13626fc38acbb0cfe2f5d1bf0204f2f15fb9d422195db62d9ff5af6",
+    "size": 2731105730,
+    "format": "rootfs-tar-gzip",
+    "import": "kde-build-rootfs.tar.gz",
+    "parts": [
+      {
+        "filename": "kde-build-rootfs.tar.gz.part-01",
+        "sha256": "cb4b39f166a0bfc143cc904b6976a3627d653cd61526cacbb1bc645746ecfd8d",
+        "size": 1800000000,
+        "url": null
+      },
+      {
+        "filename": "kde-build-rootfs.tar.gz.part-02",
+        "sha256": "73a74df35099f3b7e440e5e8555ff18157abebd5e565a5edffbc0be064220f21",
+        "size": 931105730,
+        "url": null
+      }
+    ]
+  },
+  "sanitized_paths": [
+    "/home",
+    "/root",
+    "/proc",
+    "/sys",
+    "/dev",
+    "/run",
+    "/tmp",
+    "/var/tmp",
+    "/var/cache",
+    "/var/log",
+    "/boot"
+  ],
+  "notes": [
+    "No signing keys, publish credentials, Aurora state, host home files, or build workspaces are present.",
+    "The image is imported locally as a build container; it is never granted network access.",
+    "GitHub Actions pins the archive checksum from this profile file."
+  ],
+  "created_at": "2027-01-01T04:52:57Z"
+}

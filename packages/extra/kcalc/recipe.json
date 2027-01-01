@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "name": "kcalc",
+  "kind": "package",
+  "repo": "extra",
+  "profile": "kde-build",
+  "description": "KCalc 26.12.0 KDE Gear RPM build recipe",
+  "inputs": [
+    {
+      "role": "spec",
+      "path": "@package/kcalc.spec"
+    },
+    {
+      "role": "files",
+      "path": "@package/kcalc.files"
+    },
+    {
+      "role": "source",
+      "path": "@source/kcalc-26.12.0.tar.xz"
+    }
+  ],
+  "commands": [
+    [
+      "/bin/sh",
+      "-c",
+      "set -eu; mkdir -p /build/rpmbuild/BUILD /build/rpmbuild/BUILDROOT /build/rpmbuild/RPMS /build/rpmbuild/SOURCES /build/rpmbuild/SPECS /build/rpmbuild/SRPMS /build/out; cp /build/inputs/spec /build/rpmbuild/SPECS/kcalc.spec; cp /build/inputs/files /build/rpmbuild/SOURCES/kcalc.files; cp /build/inputs/source /build/rpmbuild/SOURCES/kcalc-26.12.0.tar.xz; rpmbuild -bb --nodeps --define '_topdir /build/rpmbuild' --define '_smp_mflags -j8' --define 'debug_package %{nil}' /build/rpmbuild/SPECS/kcalc.spec; cp /build/rpmbuild/RPMS/x86_64/kcalc-26.12.0-1.x86_64.rpm /build/out/kcalc-26.12.0-1.x86_64.rpm"
+    ]
+  ],
+  "outputs": [
+    {
+      "role": "rpm",
+      "path": "/build/out/kcalc-26.12.0-1.x86_64.rpm",
+      "kind": "rpm"
+    }
+  ],
+  "build_jobs": 8,
+  "allow_network": false,
+  "verify": [
+    {
+      "name": "rpm-query-kcalc",
+      "kind": "rpm-verify",
+      "args": ["/build/out/kcalc-26.12.0-1.x86_64.rpm"],
+      "expect": "kcalc-26.12.0-1.x86_64"
+    },
+    {
+      "name": "rpm-payload-kcalc",
+      "kind": "file-list",
+      "args": ["/build/out/kcalc-26.12.0-1.x86_64.rpm"],
+      "expect": "/usr/bin/kcalc"
+    },
+    {
+      "name": "rpm-payload-desktop",
+      "kind": "file-list",
+      "args": ["/build/out/kcalc-26.12.0-1.x86_64.rpm"],
+      "expect": "/usr/share/applications/org.kde.kcalc.desktop"
+    }
+  ],
+  "cache": false
+}

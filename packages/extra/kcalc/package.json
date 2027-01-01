@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "name": "kcalc",
+  "repo": "extra",
+  "profile": "kde-build",
+  "package_version": "26.12.0",
+  "release": "1",
+  "summary": "Scientific calculator",
+  "license": "GPL-2.0-or-later",
+  "upstream": "https://apps.kde.org/kcalc",
+  "maintainers": ["meskylines17"],
+  "kind": "package"
+}

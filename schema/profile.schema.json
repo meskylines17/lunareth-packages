@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lunareth.local/schema/profile.schema.json",
+  "title": "lunareth-packages builder profile",
+  "type": "object",
+  "required": ["schema_version", "name", "base", "added_packages", "package_count", "packages_file", "packages_sha256", "archive"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "name": { "enum": ["core-build", "kde-build"] },
+    "description": { "type": "string" },
+    "base": { "type": "string" },
+    "added_packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "nevra", "sha256"],
+        "properties": {
+          "name": { "type": "string" },
+          "nevra": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "package_count": { "type": "integer", "minimum": 1 },
+    "packages_file": { "type": "string" },
+    "packages_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "image": { "type": "object" },
+    "archive": {
+      "type": "object",
+      "required": ["filename", "sha256", "size", "format", "import", "parts"],
+      "properties": {
+        "filename": { "type": "string" },
+        "url": { "type": ["string", "null"] },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "size": { "type": "integer", "minimum": 1 },
+        "format": { "const": "rootfs-tar-gzip" },
+        "import": { "type": "string" },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["filename", "sha256", "size", "url"],
+            "properties": {
+              "filename": { "type": "string" },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "size": { "type": "integer", "minimum": 1 },
+              "url": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "sanitized_paths": { "type": "array", "items": { "type": "string" } },
+    "notes": { "type": "array", "items": { "type": "string" } },
+    "created_at": { "type": "string" }
+  }
+}

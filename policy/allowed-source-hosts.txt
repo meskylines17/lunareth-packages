@@ -1,0 +1,14 @@
+# Allowed hosts for package source URLs in sources.lock.json.
+# One hostname per line; blank lines and lines starting with # are ignored.
+# Add hosts deliberately via pull request review.
+github.com
+codeload.github.com
+invent.kde.org
+download.kde.org
+download.gnome.org
+ftp.gnu.org
+www.mpfr.org
+www.multiprecision.org
+www.alsa-project.org
+poppler.freedesktop.org
+www.libsdl.org
