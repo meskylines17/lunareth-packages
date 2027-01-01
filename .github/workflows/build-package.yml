@@ -127,8 +127,8 @@ jobs:
             [ -n "$url" ] || continue
             part="$parts_dir/$filename"
             echo "==> downloading $filename"
-            curl -fsSL --retry 3 --retry-delay 2 --proto '=https' --tlsv1.2 \
-              -o "$part" "$url"
+            curl -fsSL --retry 6 --retry-all-errors --retry-delay 3 \
+              --proto '=https' --tlsv1.2 -C - -o "$part" "$url"
             actual_size=$(stat -c %s "$part")
             if [ "$actual_size" != "$size" ]; then
               echo "part size mismatch for $filename: expected $size, got $actual_size" >&2
