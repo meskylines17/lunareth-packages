@@ -119,10 +119,13 @@ jobs:
           pathlib.Path(sys.argv[2]).write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
           archive="$RUNNER_TEMP/$IMPORT_NAME"
+          parts_dir="$RUNNER_TEMP/builder-parts"
+          rm -rf "$parts_dir"
+          mkdir -p "$parts_dir"
           : > "$archive"
           while IFS=$'\t' read -r url filename sha size; do
             [ -n "$url" ] || continue
-            part="$RUNNER_TEMP/$filename"
+            part="$parts_dir/$filename"
             echo "==> downloading $filename"
             curl -fsSL --retry 3 --retry-delay 2 --proto '=https' --tlsv1.2 \
               -o "$part" "$url"
@@ -135,6 +138,7 @@ jobs:
             cat "$part" >> "$archive"
             rm -f "$part"
           done < "$RUNNER_TEMP/builder-parts.tsv"
+          rmdir "$parts_dir"
           actual_size=$(stat -c %s "$archive")
           if [ "$actual_size" != "$ARCHIVE_SIZE" ]; then
             echo "archive size mismatch: expected $ARCHIVE_SIZE, got $actual_size" >&2
