@@ -4,7 +4,7 @@ Release:        1
 Summary:        XML parsing library
 License:        MIT
 URL:            https://libexpat.github.io/
-Source0:        https://github.com/libexpat/libexpat/releases/download/R_%{version}/expat-%{version}.tar.xz
+Source0:        https://github.com/libexpat/libexpat/releases/download/R_2_10_0/expat-%{version}.tar.xz
 
 BuildRequires:  cmake
 BuildRequires:  gcc
