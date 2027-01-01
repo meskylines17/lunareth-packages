@@ -500,7 +500,13 @@ def main() -> int:
         return 0
     finally:
         if temp_ctx is not None:
-            temp_ctx.cleanup()
+            try:
+                temp_ctx.cleanup()
+            except OSError as exc:
+                print(
+                    f"warning: could not fully remove temporary work directory: {exc}",
+                    file=sys.stderr,
+                )
 
 
 if __name__ == "__main__":
